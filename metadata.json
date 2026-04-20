@@ -1,0 +1,14 @@
+{
+  "name": "Chromo Therapy",
+  "description": "Premium AI color analysis consultant inspired by Airbnb. Get personalized palettes for makeup, fashion, and jewelry with expert shop suggestions.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "AI Color Analysis",
+    "Personalized Style Consulting",
+    "Digital Export (PDF/JPEG)",
+    "Community Feed",
+    "AI Virtual Assistant"
+  ]
+}

@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Georgia&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Georgia", serif;
+  --color-accent-warm: #D98E73;
+  --color-accent-cool: #8BA8B8;
+  --color-premium-gold: #C5A059;
+  --color-bg-base: #FDFBF7;
+  --color-text-dark: #323232;
+  --color-text-light: #717171;
+  --color-border-soft: #EBEBEB;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased text-text-dark bg-bg-base;
+  }
+}
+
+.airbnb-card {
+  @apply bg-white rounded-2xl transition-all duration-300 border border-border-soft;
+}
+
+.airbnb-shadow {
+  box-shadow: 0 4px 12px rgba(50, 50, 50, 0.05);
+}
+
+.airbnb-shadow-hover:hover {
+  box-shadow: 0 10px 24px rgba(50, 50, 50, 0.08);
+}
+
+.gradient-text {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-accent-warm to-premium-gold;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-200 rounded-full hover:bg-gray-300;
+}

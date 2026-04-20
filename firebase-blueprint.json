@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and subscription status",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "level": { "type": "string", "enum": ["free", "premium"] },
+        "analysisCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Analysis": {
+      "title": "Analysis",
+      "description": "Saved armocromia analysis",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "season": { "type": "string" },
+        "subtone": { "type": "string" },
+        "contrast": { "type": "string" },
+        "value": { "type": "string" },
+        "resultData": { "type": "object" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "season"]
+    },
+    "AppConfig": {
+      "title": "App Configuration",
+      "description": "Dynamic content for the landing page and UI",
+      "type": "object",
+      "properties": {
+        "heroTitle": { "type": "string" },
+        "heroSubtitle": { "type": "string" },
+        "premiumPrice": { "type": "string" },
+        "contactEmail": { "type": "string" }
+      }
+    },
+    "PaymentMethod": {
+      "title": "Payment Method",
+      "description": "Configurations for payment gateways",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "icon": { "type": "string" },
+        "order": { "type": "number" },
+        "enabled": { "type": "boolean" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Individual user records"
+    },
+    "/analyses/{analysisId}": {
+      "schema": "Analysis",
+      "description": "Armocromia reports"
+    },
+    "/config/app": {
+      "schema": "AppConfig",
+      "description": "Global application strings"
+    },
+    "/paymentMethods/{methodId}": {
+      "schema": "PaymentMethod",
+      "description": "Payment providers"
+    }
+  }
+}

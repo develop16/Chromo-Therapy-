@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny Catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 0.1 Connection Test Path
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // 1. Primitive Definitions & Pillars
+    function isSignedIn() { return request.auth != null; }
+    function isEmailVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isAdmin() { 
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) || 
+        (request.auth.token.email == 'seag16@gmail.com' && request.auth.token.email_verified == true)
+      ); 
+    }
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // 2. Validation Helpers
+    function isValidUser(data) {
+      return data.uid == request.auth.uid 
+          && data.email is string && data.email.size() <= 256
+          && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 128));
+    }
+
+    function isValidAppConfig(data) {
+      return data.heroTitle is string && data.heroTitle.size() <= 500
+          && data.heroDescription is string && data.heroDescription.size() <= 2000
+          && (!('heroImage' in data) || (data.heroImage is string))
+          && (!('packages' in data) || (data.packages is list && data.packages.size() <= 20))
+          && (!('testimonials' in data) || (data.testimonials is list && data.testimonials.size() <= 50));
+    }
+
+    function isValidAnalysis(data) {
+      return data.userId == request.auth.uid 
+          && data.season is string && data.season.size() <= 50;
+    }
+
+    // 3. Collection Rules
+    
+    // Users
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if (isOwner(userId) || isAdmin());
+    }
+
+    // Analyses
+    match /analyses/{analysisId} {
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isEmailVerified() && isValidAnalysis(incoming()) && isValidId(analysisId);
+      allow update, delete: if isAdmin();
+    }
+
+    // Config
+    match /config/{configId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidAppConfig(incoming());
+    }
+
+    // Payment Methods
+    match /paymentMethods/{methodId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(methodId);
+    }
+
+    // Admin Access
+    match /admins/{adminId} {
+      // Users can check their own admin status
+      allow get: if isOwner(adminId);
+      // Only existing admins can list or create other admins
+      allow list, create, update, delete: if isAdmin();
+    }
+  }
+}
